@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlanta Food System — Visions & Challenge Clusters</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="components.css">
+<link rel="stylesheet" href="dock.css">
+</head>
+<body>
+<div id="viewport">
+  <div id="overview-stage">
+    <svg id="edges" xmlns="http://www.w3.org/2000/svg"></svg>
+  </div>
+  <div id="detail-layer" hidden><div id="detail-stage"><svg id="detail-edges"></svg></div><button class="back-button" id="back-to-themes" type="button"><svg class="back-btn__icon" viewBox="0 -960 960 960" width="24" height="24" aria-hidden="true"><path d="M560-240 320-480l240-240 56 56-184 184 184 184-56 56Z" fill="currentColor"/></svg>Back to themes</button></div>
+  <div id="map-controls" aria-label="Map controls">
+    <button type="button" data-action="zoom-in" aria-label="Zoom in">+</button>
+    <button type="button" data-action="zoom-out" aria-label="Zoom out">−</button>
+    <button type="button" data-action="fit" aria-label="Fit map to screen">⌂</button>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script src="network-data.js"></script>
+<script src="layout.js"></script>
+<script src="components.js"></script>
+<script src="state.js"></script>
+<script src="dock.js"></script>
+<script src="personas.js"></script>
+<script src="detail-data.js"></script>
+<script src="detail-template.js"></script>
+<script src="interaction.js"></script>
+<script src="viewport.js"></script>
+<script src="map.js"></script>
+<script src="detail.js"></script>
+<script src="transition.js"></script>
+</body>
+</html>

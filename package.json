@@ -1,0 +1,20 @@
+{
+  "name": "food-systems-mapping-prototype",
+  "version": "1.0.0",
+  "description": "A semicircular systems map for the Food System Mapping GRA work (Georgia Tech BBISS). 13 **visions** (pills) sit on the outer arc, 9 **challenge clusters** (red circles) on the inner arc, joined by soft grey curves for every explicit connection.",
+  "main": "data.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "dev": "serve ."
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "serve": "^14.2.8"
+  }
+}

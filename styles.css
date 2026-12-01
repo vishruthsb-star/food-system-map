@@ -1,0 +1,110 @@
+/* Font: the design uses Proxima Nova Semibold. It is not on Google Fonts, so
+   this falls back to Montserrat. To use the real font, add an @font-face here
+   (or an Adobe Fonts <link> in index.html) with the family name "Proxima Nova"
+   at weight 600. Pill widths are measured at runtime, so the layout adapts. */
+/* @font-face { font-family: "Proxima Nova"; font-weight: 600; src: url("fonts/ProximaNova-Semibold.woff2") format("woff2"); } */
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #ffffff; overflow: hidden; }
+#viewport { position: fixed; inset: 0; overflow: hidden; touch-action: none; user-select:none; -webkit-user-drag:none; cursor:grab; }
+#viewport.is-panning { cursor:grabbing; }
+#viewport img,#viewport svg { -webkit-user-drag:none; user-drag:none; }
+.viewport-scroll-indicator { position:absolute; z-index:30; display:none; background:rgba(0,0,0,.25); border-radius:2px; opacity:0; transition:opacity 160ms; cursor:pointer; }
+.show-scroll-indicators .viewport-scroll-indicator { display:block; opacity:1; }
+.viewport-scroll-indicator--x { height:4px; bottom:28px; left:var(--indicator-pos); width:var(--indicator-size); }
+.viewport-scroll-indicator--y { width:4px; right:4px; top:var(--indicator-pos); height:var(--indicator-size); }
+#stage,#overview-stage { position: absolute; flex: none; transform-origin: 0 0; will-change: transform; }
+.map-node { position:absolute; left:0; top:0; z-index:2; display:flex; width:max-content; }
+.map-node.persona-dim{opacity:.2;transition:opacity 160ms ease}.map-node.hover-dim{opacity:.18;transition:opacity 160ms ease}
+.layout-debug { position:absolute; inset:0; z-index:3; pointer-events:none; fill:none; stroke:#845ac2; stroke-width:2; stroke-dasharray:6 6; }
+.map-sizer { align-items:flex-start; }
+.map-sizer { position:absolute; left:-99999px; top:0; visibility:hidden; display:flex; flex-direction:column; }
+#stage.map-leaving,#overview-stage.map-leaving { opacity:0; transition:opacity 150ms ease-out; }
+#edges { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+
+/* Proxima Nova isn't loadable on this host; Montserrat approximates it. */
+.pn {
+  font-family: "Proxima Nova", "Montserrat", "Helvetica Neue", Arial, sans-serif;
+  font-weight: 600; font-size: 14px; letter-spacing: -0.42px; line-height: normal; font-style: normal;
+}
+
+/* Vision pill (Figma 791:3873) */
+.pill {
+  position: relative; display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 8px 4px 4px; background: #fff; border: 0.5px solid #dcdcdc;
+  border-radius: 360px; white-space: nowrap; cursor: pointer;
+  transition: opacity .15s, border-color .15s, box-shadow .15s;
+}
+.pill__badge {
+  width: 26px; height: 26px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+  background: #02a08a; border-radius: 360px; color: #fff; text-align: center;
+}
+.pill__label { color: #000; text-align: center; }
+.overview-node .pill__badge{background:#0052f5;box-shadow:0 0 0 4px #ccdcfd;font-size:0}.overview-node--solution .pill__badge{background:#8cb200;box-shadow:none}.overview-node--actor .pill__badge{background:#00c0bd;box-shadow:none}.overview-node .pill__badge svg{width:16px;height:16px;fill:#fff}.overview-node{transition:opacity .2s,transform .45s ease-in-out}
+
+/* Challenge cluster circle (Figma 792:3905) */
+.halo {
+  position: relative; display: flex; align-items: center; padding: 10px;
+  background: #ffdfdf; border-radius: 360px; cursor: pointer; transition: opacity .15s;
+}
+.halo__core {
+  width: 120px; height: 120px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+  padding: 10px; background: #870012; border-radius: 360px;
+}
+.halo__label { margin: 0; width: 97px; color: #fff; text-align: center; word-break: break-word; }
+.halo[role="button"]:focus-visible { outline:2px solid #0040ff; outline-offset:4px; }
+.halo.return-pulse { animation:cluster-pulse 600ms ease-out; }
+@keyframes cluster-pulse { 0% { box-shadow:0 0 0 0 rgba(2,160,138,.7); } 100% { box-shadow:0 0 0 14px rgba(2,160,138,0); } }
+
+.dim { opacity: .18; transition:opacity .16s; }
+.pill.on { border-color: #02a08a; box-shadow: 0 0 0 1px #02a08a; }
+
+/* Edges */
+.edge { fill: none; stroke-linecap: round; transition: opacity .12s; pointer-events:none; }
+.edge { stroke: #c9c9cf; stroke-width: 2; vector-effect: non-scaling-stroke; }
+.edge.persona-dim{opacity:.2!important;transition:opacity 160ms ease}.edge.hover-dim{opacity:.18!important;transition:opacity 160ms ease}.edge.persona-highlight{stroke:#9a9aa3}
+.edge.on { stroke: #5f5f68; stroke-width:2.5; }
+.edge-hit { fill:none; stroke:transparent; stroke-width:16; stroke-linecap:round; pointer-events:stroke; cursor:pointer; vector-effect:non-scaling-stroke; }
+.edge-focus { opacity:1 !important; box-shadow:0 0 0 2px color-mix(in srgb, var(--edge-focus-color, #02a08a) 30%, transparent); }
+.pill { --edge-focus-color:#02a08a; }.halo { --edge-focus-color:#870012; }
+.edge-tooltip { position:fixed; z-index:20; max-width:260px; padding:5px 7px; background:#fff; border:.5px solid #dcdcdc; border-radius:6px; color:#222; font:600 12px "Proxima Nova","Montserrat",Arial,sans-serif; pointer-events:none; }
+
+/* Viewport controls stay outside the transformed map layer. */
+#map-controls { position: absolute; right: 24px; top: 24px; display: flex; overflow: hidden; background: #fff; border: .5px solid #dcdcdc; border-radius: 8px; z-index: 5; }
+#map-controls button { width: 34px; height: 34px; padding: 0; border: 0; border-right: .5px solid #dcdcdc; background: #fff; color: #c9c9cf; cursor: pointer; font-family: "Proxima Nova", "Montserrat", "Helvetica Neue", Arial, sans-serif; font-size: 14px; font-weight: 600; }
+#map-controls button:last-child { border-right: 0; }
+#map-controls button:hover { background: #fafafa; color: #9a9aa3; }
+#map-controls button:focus-visible { position: relative; outline: 2px solid #02a08a; outline-offset: -2px; }
+.hint { position: absolute; left: 24px; top: 24px; z-index: 4; color: #8a8a8a; font-family: "Proxima Nova", "Montserrat", "Helvetica Neue", Arial, sans-serif; font-size: 12px; font-weight: 500; pointer-events: none; }
+#viewport.detail-open #map-controls,#viewport.detail-open > .hint { display:none; }
+#detail-layer:not([hidden]) ~ #map-controls,#detail-layer:not([hidden]) ~ .hint { display:none; }
+
+/* Static cluster detail screen. */
+.detail-page { background: var(--detail-bg, #fff); }
+#detail-viewport,#detail-layer { opacity:0; transition:opacity 150ms ease-out; }
+#detail-viewport.detail-ready,#detail-layer.detail-ready { opacity:1; }
+@media (prefers-reduced-motion: reduce) { #stage.map-leaving,#detail-viewport { transition:none; } .halo.return-pulse { animation:none; } }
+.placeholder-note { position:fixed; left:20px; bottom:20px; color:#8a8a8a; font:600 12px "Proxima Nova","Montserrat",Arial,sans-serif; }
+#detail-viewport,#detail-layer { position:fixed; inset:0; overflow:hidden; background:var(--detail-bg, #f1f1f1); }
+#detail-stage { position:absolute; transform-origin:0 0; transition:transform 280ms cubic-bezier(.22,.8,.3,1); }
+#detail-edges { position:absolute; inset:0; z-index:1; width:100%; height:100%; overflow:visible; }
+.detail-disc { position:absolute; border-radius:50%; background:var(--detail-disc); z-index:0; }
+.detail-node { position:relative; }
+.detail-node.halo { padding:10px; }
+.detail-edge { fill:none; stroke:var(--edge-grey); stroke-width:1.75; stroke-linecap:round; stroke-linejoin:round; pointer-events:none; transition:opacity .12s; vector-effect:non-scaling-stroke; }
+.detail-node.persona-dim{opacity:.2;transition:opacity 160ms ease}.detail-node.hover-dim{opacity:.18;transition:opacity 160ms ease}.detail-edge.persona-dim{opacity:.2;transition:opacity 160ms ease}.detail-edge.hover-dim{opacity:.18;transition:opacity 160ms ease}.detail-edge.persona-highlight{stroke:#9a9aa3}
+.detail-map-node,.detail-edge{transition:opacity 250ms ease,scale 250ms ease}.detail-map-node.detail-hidden,.detail-edge.detail-hidden{opacity:0!important;pointer-events:none;transform-origin:center}.detail-map-node.detail-hidden{scale:.95}.detail-map-node.detail-hidden>*{pointer-events:none}
+.detail-edge--on-disc { stroke:var(--edge-grey-on-disc); }
+.detail-edge--causal { stroke:var(--edge-causal); stroke-width:1.5; }
+.detail-solution-link { opacity:.55; transition:opacity .15s,stroke .15s,stroke-width .15s; }
+.detail-existing-link { opacity:.55; transition:opacity .15s,stroke .15s,stroke-width .15s; }
+.detail-edge.detail-on { stroke:#5f5f68; stroke-width:2; opacity:1; }
+.detail-dim { opacity:.25; transition:opacity .15s; }
+.detail-edge.on { stroke:#5f5f68; stroke-width:2.5; }.detail-edge--causal.on { stroke:var(--edge-causal); stroke-width:2.25; }
+.detail-card { --edge-focus-color:var(--barrier); }.detail-card--proposed { --edge-focus-color:var(--proposed); }.detail-card--existing { --edge-focus-color:var(--existing); }.asset-node { --edge-focus-color:var(--asset); }
+@media (prefers-reduced-motion: reduce) { .edge,.detail-edge,.pill,.halo { transition:none; } }
+@media (prefers-reduced-motion: reduce) { #detail-stage { transition:none; } }
+.map-node > .halo[role=button], .map-sizer > .halo[role=button] {border:0;}
+.map-node:has(.asset-node,.detail-card):where(#overview-stage > *) { animation: optional-enter 180ms ease-out; }
+@keyframes optional-enter { from {opacity:0;scale:.98} to {opacity:1;scale:1} }
+@media(prefers-reduced-motion:reduce){#overview-stage > .map-node{animation:none}}
